@@ -1,0 +1,19 @@
+name: Verify frontend
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Compile Angular
+        run: docker build --target build -t workshop-client-build .
+      - name: Run unit tests
+        run: docker run --rm workshop-client-build npm test -- --watch=false
+      - name: Check runtime image
+        run: |
+          docker build -t workshop-client .
+          docker run --rm workshop-client nginx -t
