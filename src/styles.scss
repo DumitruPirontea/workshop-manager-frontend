@@ -687,3 +687,21 @@ mat-progress-bar {
     padding-inline: 4px;
   }
 }
+@media (max-width: 550px) {
+  nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  nav button {
+    white-space: normal;
+    flex-direction: column;
+    line-height: 1.15;
+    justify-content: flex-start;
+    padding: 7px 0;
+    font-size: clamp(9px, 2.7vw, 12px);
+  }
+  nav wm-icon {
+    display: block;
+  }
+}

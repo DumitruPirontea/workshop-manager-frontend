@@ -1,3 +1,4 @@
+import { Vehicles } from '../vehicles/vehicles';
 import { Customers } from '../customers/customers';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpClient, HttpParams } from '@angular/common/http';
@@ -37,16 +38,17 @@ interface Page<T> {
   content: T[];
   page: { totalPages: number; totalElements: number };
 }
-type View = 'Customers' | 'Overview' | 'Work orders' | 'Inventory';
+type View = 'Vehicles' | 'Customers' | 'Overview' | 'Work orders' | 'Inventory';
 const nav: { name: View; icon: SymbolName }[] = [
   { name: 'Overview', icon: 'LayoutDashboard' },
   { name: 'Customers', icon: 'Users' },
+  { name: 'Vehicles', icon: 'CarFront' },
   { name: 'Work orders', icon: 'ClipboardList' },
   { name: 'Inventory', icon: 'Boxes' },
 ];
 
 @Component({
-  imports: [Customers, Icon, CurrencyPipe, DatePipe, MatProgressBarModule],
+  imports: [Vehicles, Customers, Icon, CurrencyPipe, DatePipe, MatProgressBarModule],
   templateUrl: './dashboard.html',
 })
 export class Dashboard implements OnInit, OnDestroy {
@@ -82,7 +84,7 @@ export class Dashboard implements OnInit, OnDestroy {
     this.view.set(view);
     this.filter.set(filter);
     this.low.set(low);
-    if (view === 'Customers') {
+    if (view === 'Customers' || view === 'Vehicles') {
       this.current?.unsubscribe();
       return;
     }

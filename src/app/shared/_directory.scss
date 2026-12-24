@@ -1,0 +1,167 @@
+.add {
+  background: #116456;
+  color: white;
+  border-radius: 9px;
+  padding: 12px 17px;
+  font-size: 13px;
+}
+.add:hover {
+  background: #09483f;
+}
+.filters .field {
+  flex: 1;
+  max-width: 420px;
+  min-width: 0;
+  height: 42px;
+}
+.person,
+.dialog-head,
+footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.person span,
+.panel-title span {
+  background: #e5f4ed;
+  color: #145545;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 12px;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+.panel-title span {
+  margin-left: 6px;
+}
+.person span {
+  width: 37px;
+  line-height: 27px;
+  text-align: center;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+td {
+  overflow-wrap: anywhere;
+  max-width: 270px;
+}
+.actions,
+.date {
+  white-space: nowrap;
+}
+.actions button {
+  color: #48635e;
+}
+.remove:hover,
+dialog small {
+  color: #a02921;
+}
+.danger,
+.danger:hover {
+  background: #af372c;
+}
+.notice {
+  color: #12654f;
+  margin-bottom: 16px;
+}
+dialog {
+  border: none;
+  border-radius: 18px;
+  color: inherit;
+  width: min(440px, 93vw);
+  padding: 26px;
+  box-shadow: 0 12px 70px #0e242933;
+  overflow-wrap: anywhere;
+}
+dialog::backdrop {
+  background: #081c1b70;
+}
+.dialog-head {
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+dialog label {
+  font-size: 13px;
+  font-weight: 560;
+  display: block;
+  margin-top: 14px;
+}
+dialog input {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  padding: 10px 12px;
+  border: 1px solid #cddbd6;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 400;
+}
+dialog input:focus {
+  outline: 2px solid #116456;
+}
+footer {
+  justify-content: flex-end;
+  margin-top: 26px;
+}
+@media (max-width: 850px) {
+  thead {
+    position: absolute;
+    clip-path: inset(100%);
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+  }
+  table,
+  tbody {
+    display: block;
+  }
+  tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px;
+    padding: 14px;
+    border-top: 1px solid #dce4df;
+  }
+  td,
+  td:first-child,
+  td:last-child {
+    padding: 0;
+    border: none;
+    text-align: left;
+    max-width: none;
+    grid-column: 1/-1;
+  }
+  td:first-child {
+    grid-column: 1;
+  }
+  td.actions {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  td.date {
+    font-size: 12px;
+    font-weight: 400;
+    color: #60736e;
+  }
+  .date:before {
+    content: 'Added ';
+  }
+  .filters .field {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .filters select {
+    flex: 1;
+  }
+  .add {
+    padding: 11px;
+    font-size: 12px;
+  }
+  .heading h1 {
+    font-size: 23px;
+  }
+  .person {
+    gap: 7px;
+  }
+}

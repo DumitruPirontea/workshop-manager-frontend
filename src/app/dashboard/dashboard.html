@@ -19,7 +19,13 @@
   </div>
 </header>
 <main class="workspace">
-  @if (view() === 'Customers') {
+  @if (view() === 'Vehicles') {
+    @defer (on immediate) {
+      <wm-vehicles />
+    } @placeholder {
+      <mat-progress-bar mode="indeterminate" />
+    }
+  } @else if (view() === 'Customers') {
     @defer (on immediate) {
       <wm-customers />
     } @placeholder {

@@ -1,0 +1,242 @@
+<div class="heading">
+  <div>
+    <p>Customer vehicles</p>
+    <h1>Vehicles</h1>
+  </div>
+  @if (canEdit()) {
+    <button class="add" [disabled]="!owners().length" (click)="open()">
+      <wm-icon name="Plus" /> Add vehicle
+    </button>
+  }
+</div>
+<div class="filters">
+  <form class="field" (submit)="$event.preventDefault(); filter(query.value)">
+    <input
+      type="search"
+      aria-label="Search vehicles"
+      placeholder="License plate, brand or model"
+      #query
+      [value]="search()"
+      (input)="!query.value && filter('')"
+    />
+    <button class="icon" aria-label="Search"><wm-icon name="Search" /></button>
+  </form>
+  <select
+    aria-label="Filter by customer"
+    #customer
+    [value]="owner()"
+    (change)="owner.set(customer.value); filter(query.value)"
+  >
+    <option value="">All customers</option>
+    @for (o of owners(); track o.id) {
+      <option [value]="o.id">{{ names().get(o.id) }} · #{{ o.id }}</option>
+    }
+  </select>
+  <select
+    aria-label="Sort vehicles"
+    #sorter
+    [value]="sort()"
+    (change)="sort.set(sorter.value); filter(query.value)"
+  >
+    <option value="licensePlate,asc">Plate A–Z</option>
+    <option value="brand,asc">Brand A–Z</option>
+    <option value="id,desc">Newest first</option>
+    <option value="mileage,desc">Highest mileage</option>
+  </select>
+  <button class="outline" aria-label="Refresh vehicles" (click)="refresh()">
+    <wm-icon name="RefreshCw" />
+  </button>
+</div>
+@if (feedback()) {
+  <p role="status" class="notice">{{ feedback() }}</p>
+}
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else if (failed()) {
+  <p role="alert" class="error">
+    Could not load vehicles. <button (click)="refresh()">Try again</button>
+  </p>
+} @else if (data(); as result) {
+  <section class="panel">
+    <div class="panel-title">
+      <h2>
+        {{ search() || owner() ? 'Search results' : 'All vehicles' }}
+        <span>{{ result.page.totalElements }}</span>
+      </h2>
+      @if (!canEdit()) {
+        <small>Read only</small>
+      }
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Vehicle</th>
+          <th>Plate</th>
+          <th>Customer</th>
+          <th>Fuel</th>
+          <th>Mileage</th>
+          @if (canEdit()) {
+            <th>Actions</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (v of result.content; track v.id) {
+          <tr>
+            <td>
+              <div class="person">
+                <span><wm-icon name="CarFront" /></span>
+                <div>
+                  <b>{{ v.brand }} {{ v.model }}</b
+                  ><small>{{ v.year }}</small>
+                </div>
+              </div>
+            </td>
+            <td>
+              <b class="plate">{{ v.licensePlate }}</b>
+            </td>
+            <td class="owner">{{ names().get(v.customerId) || 'Customer #' + v.customerId }}</td>
+            <td>{{ v.fuelType | titlecase }}</td>
+            <td>{{ v.mileage | number }} km</td>
+            @if (canEdit()) {
+              <td class="actions">
+                <button
+                  class="icon"
+                  title="Edit"
+                  [attr.aria-label]="'Edit ' + v.licensePlate"
+                  (click)="open(v)"
+                >
+                  <wm-icon name="Pencil" />
+                </button>
+                <button
+                  class="icon remove"
+                  title="Delete"
+                  [attr.aria-label]="'Delete ' + v.licensePlate"
+                  (click)="open(v, true)"
+                >
+                  <wm-icon name="Trash2" />
+                </button>
+              </td>
+            }
+          </tr>
+        } @empty {
+          <tr>
+            <td class="empty" [attr.colspan]="canEdit() ? 6 : 5">
+              {{
+                !owners().length
+                  ? 'Add a customer before registering a vehicle.'
+                  : search() || owner()
+                    ? 'No matching vehicles.'
+                    : 'No vehicles yet.'
+              }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+  @if (result.page.totalPages > 1) {
+    <div class="pager">
+      <button
+        class="outline"
+        [disabled]="!result.page.number"
+        (click)="load(result.page.number - 1)"
+      >
+        Previous
+      </button>
+      {{ result.page.number + 1 }} / {{ result.page.totalPages }}
+      <button
+        class="outline"
+        [disabled]="result.page.number + 1 >= result.page.totalPages"
+        (click)="load(result.page.number + 1)"
+      >
+        Next
+      </button>
+    </div>
+  }
+}
+<dialog #dialog aria-labelledby="vehicle-title" (cancel)="saving() && $event.preventDefault()">
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="dialog-head">
+      <h2 id="vehicle-title">
+        {{ deleting() ? 'Delete vehicle?' : selected() ? 'Edit vehicle' : 'Add vehicle' }}
+      </h2>
+      <button
+        type="button"
+        class="icon"
+        aria-label="Close"
+        [disabled]="saving()"
+        (click)="dialog.close()"
+      >
+        <wm-icon name="X" />
+      </button>
+    </div>
+    @if (deleting()) {
+      <p>
+        Remove
+        <b>{{ selected()?.brand }} {{ selected()?.model }} · {{ selected()?.licensePlate }}</b
+        >? This cannot be undone.
+      </p>
+    } @else {
+      <label
+        >Customer<select formControlName="customerId" required>
+          <option [ngValue]="0" disabled>Select a customer</option>
+          @for (o of owners(); track o.id) {
+            <option [ngValue]="o.id">{{ names().get(o.id) }} · #{{ o.id }}</option>
+          }
+        </select></label
+      >
+      @if (form.controls.customerId.touched && form.controls.customerId.invalid) {
+        <small>Choose the owner.</small>
+      }
+      <label
+        >License plate<input formControlName="licensePlate" maxlength="20" required autofocus
+      /></label>
+      @if (form.controls.licensePlate.touched && form.controls.licensePlate.invalid) {
+        <small>Enter a license plate.</small>
+      }
+      <div class="pair">
+        <label>Brand<input formControlName="brand" maxlength="80" required /></label>
+        <label>Model<input formControlName="model" maxlength="100" required /></label>
+      </div>
+      @if (
+        (form.controls.brand.touched && form.controls.brand.invalid) ||
+        (form.controls.model.touched && form.controls.model.invalid)
+      ) {
+        <small>Enter the brand and model.</small>
+      }
+      <div class="pair">
+        <label
+          >Year<input type="number" formControlName="year" required min="1886" max="9999"
+        /></label>
+        <label
+          >Mileage (km)<input type="number" formControlName="mileage" required min="0"
+        /></label>
+      </div>
+      @if (form.controls.year.touched && form.controls.year.invalid) {
+        <small>Enter a year from 1886 to 9999.</small>
+      }
+      @if (form.controls.mileage.touched && form.controls.mileage.invalid) {
+        <small>Enter a whole number of kilometres from 0 to 2,147,483,647.</small>
+      }
+      <label
+        >Fuel type<select formControlName="fuelType">
+          @for (fuel of fuels; track fuel) {
+            <option [value]="fuel">{{ fuel | titlecase }}</option>
+          }
+        </select></label
+      >
+    }
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+    <footer>
+      <button type="button" class="outline" [disabled]="saving()" (click)="dialog.close()">
+        Cancel
+      </button>
+      <button class="add" [class.danger]="deleting()" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : deleting() ? 'Delete vehicle' : 'Save vehicle' }}
+      </button>
+    </footer>
+  </form>
+</dialog>
