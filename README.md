@@ -1,5 +1,22 @@
 # Workshop Manager · Angular client
 
+## Run the demo with Docker
+
+Clone both repositories into the same parent directory. Docker with Compose 2.20 or newer is required for `include`.
+
+```sh
+git clone https://github.com/DumitruPirontea/workshop-manager-monolith.git
+git clone https://github.com/DumitruPirontea/workshop-manager-frontend.git
+cd workshop-manager-frontend
+docker compose up --build --wait
+```
+
+Open [Workshop Manager](http://127.0.0.1:4200), choose **Admin** or **Mechanic** and sign in. Try completing the brake repair in Work orders, then check revenue and inventory. Demo credentials are public. Keep this stack local.
+
+Nginx serves Angular and forwards `/api/` to Spring Boot. The frontend Compose project includes the monolith services and uses its own PostgreSQL volume. If the standalone backend is running, stop it first or change `API_PORT` and `DB_PORT` (defaults 8080 and 5432). Set `WEB_PORT` to change port 4200. Run `docker compose down` from the frontend folder to stop the stack and keep its data.
+
+## Angular development
+
 Run the monolith with Docker Compose on port 8080. With Node 26 and npm installed, run `npm ci` and `npm start`. Open http://localhost:4200 and choose a demo role to fill the login form.
 
 The development proxy forwards /api to the backend. Set API_TARGET before starting Angular to select another compatible service. The access token stays in memory and is cleared on refresh, sign-out or an unauthorized response.
