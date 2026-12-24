@@ -1,0 +1,65 @@
+<main class="login">
+  <section class="blueprint">
+    <div class="brand"><img src="mark.svg" alt="" /> Workshop Manager</div>
+    <div class="pitch">
+      <span class="eyebrow"><i></i>WORKSHOP OPERATIONS</span>
+      <h1>Every repair.<br /><em>One workspace.</em></h1>
+    </div>
+    <img class="car" src="coupe.svg" alt="Technical drawing of a sports coupe" />
+    <div class="caption">
+      <span>FIG. 01 &nbsp; / &nbsp; SPORT COUPE</span><span>SIDE ELEVATION</span>
+    </div>
+  </section>
+  <section class="entry">
+    <form (ngSubmit)="submit()" [formGroup]="form">
+      <h2>Sign in</h2>
+      <p>Access your workshop dashboard.</p>
+      <label for="username">Username</label>
+      <div class="field">
+        <wm-icon name="UserRound" /><input
+          id="username"
+          formControlName="username"
+          autocomplete="username"
+          placeholder="Enter your username"
+        />
+      </div>
+      <label for="password">Password</label>
+      <div class="field">
+        <wm-icon name="LockKeyhole" /><input
+          id="password"
+          formControlName="password"
+          [type]="visible() ? 'text' : 'password'"
+          autocomplete="current-password"
+          placeholder="Enter your password"
+        />
+        <button
+          type="button"
+          class="icon"
+          [attr.aria-label]="visible() ? 'Hide password' : 'Show password'"
+          (click)="visible.set(!visible())"
+        >
+          <wm-icon [name]="visible() ? 'EyeOff' : 'Eye'" />
+        </button>
+      </div>
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+      <button class="primary" [disabled]="busy()">
+        {{ busy() ? 'Signing in…' : 'Sign in' }} <wm-icon name="ArrowRight" />
+      </button>
+      @if (busy()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+      <div class="divider">Demo accounts</div>
+      <div class="choices">
+        <button type="button" (click)="useDemo('admin')" [disabled]="busy()">
+          <wm-icon name="ShieldCheck" /> Admin
+        </button>
+        <button type="button" (click)="useDemo('mechanic')" [disabled]="busy()">
+          <wm-icon name="Wrench" /> Mechanic
+        </button>
+      </div>
+      <small>Choose a role to fill in the demo credentials.</small>
+    </form>
+  </section>
+</main>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 305" fill="none" stroke="#bcead9" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<linearGradient id="glass" x2=".6" y2="1"><stop stop-color="#bfffdc" stop-opacity=".23"/><stop offset="1" stop-color="#bfffdc" stop-opacity=".02"/></linearGradient>
+<pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5 5 0" opacity=".34" stroke-width=".7"/></pattern>
+<path id="spoke" d="M-5-8-10-37-4-38 0-19 6-38 11-36 5-7Z"/>
+<g id="wheel">
+<circle r="57" fill="#103831" stroke-width="2"/><circle r="52" stroke-dasharray="2 3"/><circle r="42" stroke-width="2"/><circle r="38"/><circle r="28" stroke-dasharray="2 4"/><circle r="19"/><circle r="9" fill="#b9f383" fill-opacity=".4"/><circle r="4"/>
+<use href="#spoke" transform="rotate(0)" fill="url(#glass)"/><use href="#spoke" transform="rotate(40)" fill="url(#glass)"/><use href="#spoke" transform="rotate(80)" fill="url(#glass)"/><use href="#spoke" transform="rotate(120)" fill="url(#glass)"/><use href="#spoke" transform="rotate(160)" fill="url(#glass)"/><use href="#spoke" transform="rotate(200)" fill="url(#glass)"/><use href="#spoke" transform="rotate(240)" fill="url(#glass)"/><use href="#spoke" transform="rotate(280)" fill="url(#glass)"/><use href="#spoke" transform="rotate(320)" fill="url(#glass)"/>
+</g></defs>
+<g stroke-width=".7" opacity=".45"><path d="M14 233H746M14 176H746M31 122H728M45 42H696M45 18V245M699 17V245M176 93V280M574 72V280M380 24V241" stroke-dasharray="8 5"/>
+<path d="M45 23H699M176 264H574M39 29l12-12M693 29l12-12M170 270l12-12M568 270l12-12M17 42V233M11 48l12-12M11 239l12-12"/></g>
+<g stroke="#c1fc80" font-family="monospace" font-size="12" fill="#c1fc80" stroke-width="0"><text x="355" y="16">4 380</text><text x="355" y="281">2 665</text></g>
+<path fill="url(#glass)" stroke-width="2.1" d="M48 193 55 154Q74 131 117 122L235 105 316 59Q340 43 401 44L451 47Q488 51 529 79L596 111 681 120 686 148 700 160 693 191 640 203Q647 109 574 109 507 111 508 209L244 209Q248 111 177 110 112 108 109 202L46 199Z"/>
+<path fill="url(#glass)" stroke-width="1.7" d="M254 107 327 63Q375 45 447 55 490 60 553 108Z"/>
+<path d="m285 106 60-47-17 3-76 45M439 54l-5 53h14l-2-53M456 56l10 50M477 63l46 44M344 61l-50 46M286 111l-24 15 7 59 17 10h139l19-14 3-69M306 110l-2-10-18-5-9 5 1 8 25 3M383 88q-3-18 17-17l5 8-7 12 3 15M361 106l-14-10-7 9M550 108l73 11 59 5M592 110l64-3 23 5-6 7"/>
+<path d="M60 152l43-16-18 19-30 4M73 151l20-10M47 186l46 2 6-14-48-2M60 174l-5 11m14-10-5 10m14-10-5 11m14-11-5 11M89 134l77-14M207 116l44-9M231 135l43-12 234-7 36-9 40 1M251 147l176-4 82-14M250 199l251-4M272 185l173-19 53-28-13 45-27 12M406 123h20l-3 5h-17zM630 132l53-3 3 14-44 4zM649 174l48-7M644 187l45-5M655 150l16 10h20M107 179a69 69 0 0 1 138-2M505 177a69 69 0 0 1 138-2"/>
+<path fill="url(#hatch)" d="m284 193 159-21 45-26-13 33-24 12zM251 201h251v7H251zM648 188l45-6-4 8-42 9Z"/>
+<g stroke="#c1fc80" stroke-width="2"><path d="m57 155 32-6M654 138h28M260 205h235"/></g>
+<use href="#wheel" x="176" y="176"/><use href="#wheel" x="574" y="176"/>
+<path stroke="#bdf67b" d="M98 176h156m-78-79v158M497 176h154m-77-156v234" opacity=".44" stroke-dasharray="11 4 2 4"/>
+</svg>
