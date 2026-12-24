@@ -4,7 +4,7 @@ Run the monolith with Docker Compose on port 8080. With Node 26 and npm installe
 
 The development proxy forwards /api to the backend. Set API_TARGET before starting Angular to select another compatible service. The access token stays in memory and is cleared on refresh, sign-out or an unauthorized response.
 
-The first version includes authentication, a dashboard, order status filters and inventory search. List views are read-only.
+Admins can add, edit and delete customers. Both roles can search and sort the customer directory, filter work orders by status and browse inventory. Customers with linked vehicles cannot be deleted.
 
 Run `npm test -- --watch=false` for component and authentication tests and `npm run build` for an optimized bundle.
 
@@ -13,3 +13,5 @@ Run `npm test -- --watch=false` for component and authentication tests and `npm 
 ![Workshop overview](docs/dashboard.png)
 
 [Sign in](docs/login.png) · [Mobile dashboard](docs/mobile.png)
+
+[Customer directory](docs/customers.png) · [Mobile directory](docs/customers-mobile.png)

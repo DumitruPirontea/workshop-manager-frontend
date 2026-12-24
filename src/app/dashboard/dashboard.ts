@@ -1,3 +1,4 @@
+import { Customers } from '../customers/customers';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Component, inject, signal, OnInit, OnDestroy } from '@angular/core';
@@ -36,15 +37,16 @@ interface Page<T> {
   content: T[];
   page: { totalPages: number; totalElements: number };
 }
-type View = 'Overview' | 'Work orders' | 'Inventory';
+type View = 'Customers' | 'Overview' | 'Work orders' | 'Inventory';
 const nav: { name: View; icon: SymbolName }[] = [
   { name: 'Overview', icon: 'LayoutDashboard' },
+  { name: 'Customers', icon: 'Users' },
   { name: 'Work orders', icon: 'ClipboardList' },
   { name: 'Inventory', icon: 'Boxes' },
 ];
 
 @Component({
-  imports: [Icon, CurrencyPipe, DatePipe, MatProgressBarModule],
+  imports: [Customers, Icon, CurrencyPipe, DatePipe, MatProgressBarModule],
   templateUrl: './dashboard.html',
 })
 export class Dashboard implements OnInit, OnDestroy {
@@ -80,6 +82,10 @@ export class Dashboard implements OnInit, OnDestroy {
     this.view.set(view);
     this.filter.set(filter);
     this.low.set(low);
+    if (view === 'Customers') {
+      this.current?.unsubscribe();
+      return;
+    }
     this.load(0);
   }
 

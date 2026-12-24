@@ -662,3 +662,28 @@ mat-progress-bar {
     padding-inline: 8px;
   }
 }
+@media (max-width: 1180px) {
+  .top {
+    flex-wrap: wrap;
+    padding-top: 15px;
+    padding-bottom: 10px;
+  }
+  nav {
+    order: 3;
+    flex-basis: 100%;
+    margin: 0;
+    overflow-x: auto;
+  }
+  nav button {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 480px) {
+  nav {
+    gap: 0;
+  }
+  nav button {
+    font-size: 11px;
+    padding-inline: 4px;
+  }
+}
