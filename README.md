@@ -13,7 +13,19 @@ docker compose up --build --wait
 
 Open [Workshop Manager](http://127.0.0.1:4200), choose **Admin** or **Mechanic** and sign in. Try completing the brake repair in Work orders, then check revenue and inventory. Demo credentials are public. Keep this stack local.
 
-Nginx serves Angular and forwards `/api/` to Spring Boot. The frontend Compose project includes the monolith services and uses its own PostgreSQL volume. If the standalone backend is running, stop it first or change `API_PORT` and `DB_PORT` (defaults 8080 and 5432). Set `WEB_PORT` to change port 4200. Run `docker compose down` from the frontend folder to stop the stack and keep its data.
+Both repositories use the same Compose project (`workshop-manager`) and PostgreSQL volume. Run these commands from the frontend directory. Each start command also starts its dependencies and leaves other running services alone.
+
+| Goal | Command |
+| --- | --- |
+| Start PostgreSQL for local development | `docker compose up -d --wait postgres` |
+| Start Spring Boot and PostgreSQL | `docker compose up -d --build backend-monolith` |
+| Build and start the complete demo | `docker compose up --build --wait` |
+| Stop the web and API containers for local development | `docker compose stop frontend backend-monolith` |
+| Stop the demo and retain the database | `docker compose down` |
+
+Nginx serves Angular on port 4200 and forwards `/api/` to `backend-monolith:8080`. Use port 5432 for DBeaver. Override host ports with `WEB_PORT`, `API_PORT` and `DB_PORT`. Use the same settings from both directories.
+
+Upgrading from separate Compose projects? Stop the old containers before starting the shared project. Existing volumes stay separate. Export and restore the database you want to keep before starting the API.
 
 ## Angular development
 

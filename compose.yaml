@@ -1,15 +1,17 @@
+name: workshop-manager
+
 include:
   - ../workshop-manager-monolith/compose.yaml
 
 services:
-  web:
+  frontend:
     build: .
     depends_on:
-      - api
+      - backend-monolith
     ports:
       - "127.0.0.1:${WEB_PORT:-4200}:80"
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/login >/dev/null && wget -qO- http://api:8080/actuator/health >/dev/null"]
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/login >/dev/null && wget -qO- http://backend-monolith:8080/actuator/health >/dev/null"]
       interval: 5s
       timeout: 3s
       retries: 20
