@@ -1,0 +1,229 @@
+@let o = selected();
+@if (busy()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+@if (error()) {
+  <p role="alert" class="error">
+    {{ error() }}
+    <button class="link" [disabled]="busy()" (click)="o ? open(o.id) : initialize()">Reload</button>
+  </p>
+}
+@if (editing()) {
+  <section class="panel box">
+    <h2>{{ o ? 'Edit order #' + o.id : 'New work order' }}</h2>
+    <form [formGroup]="form" (ngSubmit)="save()">
+      @if (!o) {
+        <label
+          >Vehicle<select formControlName="vehicleId">
+            <option [ngValue]="0">Select a vehicle</option>
+            @for (v of vehicles(); track v.id) {
+              <option [ngValue]="v.id">{{ vehicleNames().get(v.id) }}</option>
+            }
+          </select></label
+        >
+        @if (!vehicles().length) {
+          <p>Register a vehicle first.</p>
+        }
+      }
+      <label
+        >Repair description<input formControlName="description" placeholder="Describe the repair"
+      /></label>
+      <label
+        >Labor (€)<input formControlName="laborCost" type="number" step="0.01" min="0"
+      /></label>
+      @if (form.controls.laborCost.invalid) {
+        <small>Enter a non-negative amount with up to two decimals.</small>
+      }
+      <footer>
+        <button
+          type="button"
+          class="outline"
+          [disabled]="busy()"
+          (click)="editing.set(false); error.set('')"
+        >
+          Discard
+        </button>
+        <button class="add" [disabled]="busy() || form.invalid">
+          {{ o ? 'Save changes' : 'Create order' }}
+        </button>
+      </footer>
+    </form>
+  </section>
+} @else if (o) {
+  <button class="link back" [disabled]="busy()" (click)="list(data()?.page?.number ?? 0)">
+    <wm-icon name="ChevronLeft" /> All work orders
+  </button>
+  <div class="heading">
+    <div>
+      <p>
+        {{ vehicleNames().get(o.vehicleId) || 'Vehicle #' + o.vehicleId }} ·
+        {{ o.createdAt | date: 'd MMM y' }}
+      </p>
+      <h1>
+        Order #{{ o.id }} <span class="pill" [class]="o.status">{{ labels[o.status] }}</span>
+      </h1>
+    </div>
+    @if (active()) {
+      <button class="outline" [disabled]="busy()" (click)="edit()">
+        <wm-icon name="Pencil" /> Edit
+      </button>
+    }
+  </div>
+  <div class="split">
+    <section class="panel box">
+      <h2>Parts</h2>
+      @for (l of o.parts; track l.partId) {
+        <div class="row">
+          <div>
+            <b>{{ partNames().get(l.partId) || 'Part #' + l.partId }}</b>
+            <p>{{ l.quantity }} × {{ l.unitPrice | currency: 'EUR' }}</p>
+          </div>
+          <strong>{{ l.quantity * l.unitPrice | currency: 'EUR' }}</strong>
+          @if (active()) {
+            <button
+              class="icon remove"
+              aria-label="Remove part"
+              [disabled]="busy()"
+              (click)="remove(l.partId)"
+            >
+              <wm-icon name="Trash2" />
+            </button>
+          }
+        </div>
+      } @empty {
+        <p>No parts assigned.</p>
+      }
+      @if (active()) {
+        <form class="line" [formGroup]="line" (ngSubmit)="add()">
+          <label
+            >Part<select formControlName="partId">
+              <option [ngValue]="0">Select a part</option>
+              @for (p of choices(); track p.id) {
+                <option [ngValue]="p.id">
+                  {{ partNames().get(p.id) }} · {{ p.unitPrice | currency: 'EUR' }} ·
+                  {{ p.availableQuantity }} available
+                </option>
+              }
+            </select></label
+          >
+          <label>Qty<input type="number" min="1" formControlName="quantity" /></label>
+          <button class="add" [disabled]="busy() || line.invalid">Reserve</button>
+        </form>
+      }
+    </section>
+    <section class="panel box">
+      <h2>Repair summary</h2>
+      <p>{{ o.description }}</p>
+      <div class="row">
+        Labor<strong>{{ o.laborCost | currency: 'EUR' }}</strong>
+      </div>
+      <div class="row">
+        Parts<strong>{{ o.totalCost - o.laborCost | currency: 'EUR' }}</strong>
+      </div>
+      <div class="row total">
+        Total<strong>{{ o.totalCost | currency: 'EUR' }}</strong>
+      </div>
+      @if (active()) {
+        <footer>
+          <button class="link remove" [disabled]="busy()" (click)="transition('CANCELLED')">
+            Cancel order
+          </button>
+          @if (o.status === 'PENDING') {
+            <button class="add" [disabled]="busy()" (click)="transition('IN_PROGRESS')">
+              Start repair
+            </button>
+          } @else {
+            <button class="add" [disabled]="busy()" (click)="transition('COMPLETED')">
+              Complete repair
+            </button>
+          }
+        </footer>
+      }
+    </section>
+  </div>
+} @else {
+  <div class="heading">
+    <div>
+      <p>Repair history</p>
+      <h1>Work orders</h1>
+    </div>
+    <button class="add" [disabled]="busy()" (click)="edit()">
+      <wm-icon name="Plus" /> New order
+    </button>
+  </div>
+  <div class="filters">
+    <select id="status" aria-label="Status" [formControl]="status" (change)="list()">
+      <option value="">All statuses</option>
+      @for (s of statuses; track s) {
+        <option [value]="s">{{ labels[s] }}</option>
+      }
+    </select>
+    <select aria-label="Filter by vehicle" [formControl]="vehicle" (change)="list()">
+      <option [ngValue]="0">All vehicles</option>
+      @for (v of vehicles(); track v.id) {
+        <option [ngValue]="v.id">{{ vehicleNames().get(v.id) }}</option>
+      }
+    </select>
+  </div>
+  @if (data(); as result) {
+    <section class="panel">
+      <div class="panel-title">
+        <h2>
+          Repairs <span>{{ result.page.totalElements }}</span>
+        </h2>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Repair</th>
+            <th>Vehicle</th>
+            <th>Status</th>
+            <th>Total</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of result.content; track item.id) {
+            <tr>
+              <td>#{{ item.id }}</td>
+              <td>
+                <b>{{ item.description }}</b
+                ><small>{{ item.createdAt | date: 'd MMM y' }}</small>
+              </td>
+              <td>{{ vehicleNames().get(item.vehicleId) || 'Vehicle #' + item.vehicleId }}</td>
+              <td>
+                <span class="pill" [class]="item.status">{{ labels[item.status] }}</span>
+              </td>
+              <td>{{ item.totalCost | currency: 'EUR' }}</td>
+              <td class="actions">
+                <button class="link" [disabled]="busy()" (click)="open(item.id)">
+                  View <wm-icon name="ArrowUpRight" />
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td class="empty" colspan="6">No matching orders.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+    @let page = result.page;
+    @if (page.totalPages > 1) {
+      <div class="pager">
+        <button class="outline" [disabled]="busy() || !page.number" (click)="list(page.number - 1)">
+          Previous</button
+        >{{ page.number + 1 }} / {{ page.totalPages
+        }}<button
+          class="outline"
+          [disabled]="busy() || page.number + 1 >= page.totalPages"
+          (click)="list(page.number + 1)"
+        >
+          Next
+        </button>
+      </div>
+    }
+  }
+}

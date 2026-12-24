@@ -19,7 +19,13 @@
   </div>
 </header>
 <main class="workspace">
-  @if (view() === 'Inventory') {
+  @if (view() === 'Work orders') {
+    @defer (on immediate) {
+      <wm-work-orders [initialId]="orderId()" />
+    } @placeholder {
+      <mat-progress-bar mode="indeterminate" />
+    }
+  } @else if (view() === 'Inventory') {
     @defer (on immediate) {
       <wm-inventory [initiallyLow]="low()" />
     } @placeholder {
@@ -41,29 +47,12 @@
     <div class="heading">
       <div>
         <p>{{ today | date: 'EEEE, d MMMM y' }}</p>
-        <h1>{{ view() === 'Overview' ? 'Workshop overview' : view() }}</h1>
+        <h1>Workshop overview</h1>
       </div>
       <button class="outline" (click)="load()" [disabled]="loading()">
         <wm-icon name="RefreshCw" />Refresh
       </button>
     </div>
-    @if (view() === 'Work orders') {
-      <div class="filters">
-        <label for="status">Status</label>
-        <select
-          id="status"
-          #status
-          [value]="filter()"
-          (change)="navigate('Work orders', status.value)"
-        >
-          <option value="">All statuses</option>
-          <option value="PENDING">Pending</option>
-          <option value="IN_PROGRESS">In progress</option>
-          <option value="COMPLETED">Completed</option>
-          <option value="CANCELLED">Cancelled</option>
-        </select>
-      </div>
-    }
     @if (loading()) {
       <mat-progress-bar mode="indeterminate" />
     } @else if (error()) {
@@ -71,41 +60,37 @@
         Could not load workshop data. Check your connection and refresh.
       </p>
     } @else {
-      @let overview = view() === 'Overview';
-      @if (overview) {
-        @if (summary(); as s) {
-          <div class="metrics">
-            <div class="metric dark">
-              <span><wm-icon name="Euro" />Revenue</span
-              ><strong>{{ s.revenue | currency: 'EUR' }}</strong
-              ><small>Completed repairs</small>
-            </div>
-            <div class="metric">
-              <span><wm-icon name="Wrench" />Open orders</span
-              ><strong>{{ s.pendingOrders + s.inProgressOrders }}</strong
-              ><small>{{ s.pendingOrders }} pending · {{ s.inProgressOrders }} in progress</small>
-            </div>
-            <div class="metric">
-              <span><wm-icon name="ClipboardList" />Completed</span
-              ><strong>{{ s.completedOrders }}</strong
-              ><small>Work orders</small>
-            </div>
-            <div class="metric">
-              <span><wm-icon name="CarFront" />Vehicles</span><strong>{{ s.vehicles }}</strong
-              ><small>{{ s.customers }} registered customers</small>
-            </div>
+      @if (summary(); as s) {
+        <div class="metrics">
+          <div class="metric dark">
+            <span><wm-icon name="Euro" />Revenue</span
+            ><strong>{{ s.revenue | currency: 'EUR' }}</strong
+            ><small>Completed repairs</small>
           </div>
-        }
+          <div class="metric">
+            <span><wm-icon name="Wrench" />Open orders</span
+            ><strong>{{ s.pendingOrders + s.inProgressOrders }}</strong
+            ><small>{{ s.pendingOrders }} pending · {{ s.inProgressOrders }} in progress</small>
+          </div>
+          <div class="metric">
+            <span><wm-icon name="ClipboardList" />Completed</span
+            ><strong>{{ s.completedOrders }}</strong
+            ><small>Work orders</small>
+          </div>
+          <div class="metric">
+            <span><wm-icon name="CarFront" />Vehicles</span><strong>{{ s.vehicles }}</strong
+            ><small>{{ s.customers }} registered customers</small>
+          </div>
+        </div>
       }
-      <div [class.split]="overview">
+      <div class="split">
         <section class="panel">
           <div class="panel-title">
-            <h2>{{ overview ? 'Recent work orders' : 'Repair history' }}</h2>
-            @if (overview) {
-              <button class="link" (click)="navigate('Work orders')">
-                View all <wm-icon name="ArrowUpRight" />
-              </button>
-            }
+            <h2>Recent work orders</h2>
+
+            <button class="link" (click)="navigate('Work orders')">
+              View all <wm-icon name="ArrowUpRight" />
+            </button>
           </div>
           <div class="scroll">
             <table>
@@ -120,7 +105,11 @@
               <tbody>
                 @for (o of orders(); track o.id) {
                   <tr>
-                    <td>#{{ o.id }}</td>
+                    <td>
+                      <button class="link" (click)="navigate('Work orders', o.id)">
+                        #{{ o.id }}
+                      </button>
+                    </td>
                     <td>
                       <b>{{ o.description }}</b><small
                         >Vehicle #{{ o.vehicleId }} · {{ o.createdAt | date: 'd MMM y' }}</small
@@ -140,65 +129,49 @@
             </table>
           </div>
         </section>
-        @if (overview) {
-          <section class="panel">
-            <div class="panel-title">
-              <h2>
-                {{ overview ? 'Low stock' : 'Parts' }}
-                @if (overview) {
-                  <span class="count">{{ summary()?.lowStockParts }}</span>
-                }
-              </h2>
-              @if (overview) {
-                <button class="link" (click)="navigate('Inventory', '', true)">
-                  View all <wm-icon name="ArrowUpRight" />
-                </button>
-              }
-            </div>
-            <table>
-              <thead>
+
+        <section class="panel">
+          <div class="panel-title">
+            <h2>
+              Low stock
+
+              <span class="count">{{ summary()?.lowStockParts }}</span>
+            </h2>
+
+            <button class="link" (click)="navigate('Inventory', null, true)">
+              View all <wm-icon name="ArrowUpRight" />
+            </button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Part</th>
+                <th>Min.</th>
+                <th>Available</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of parts(); track p.id) {
                 <tr>
-                  <th>Part</th>
-                  <th>Min.</th>
-                  <th>Available</th>
+                  <td>
+                    <b>{{ p.name }}</b><small>{{ p.reference }}</small>
+                  </td>
+                  <td>{{ p.minimumStock }}</td>
+                  <td>
+                    <span [class.alert]="p.availableQuantity <= p.minimumStock">{{
+                      p.availableQuantity
+                    }}</span>
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                @for (p of parts(); track p.id) {
-                  <tr>
-                    <td>
-                      <b>{{ p.name }}</b><small>{{ p.reference }}</small>
-                    </td>
-                    <td>{{ p.minimumStock }}</td>
-                    <td>
-                      <span [class.alert]="p.availableQuantity <= p.minimumStock">{{
-                        p.availableQuantity
-                      }}</span>
-                    </td>
-                  </tr>
-                } @empty {
-                  <tr>
-                    <td colspan="3" class="empty">
-                      {{ overview ? 'Stock levels look good.' : 'No matching parts.' }}
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </section>
-        }
+              } @empty {
+                <tr>
+                  <td colspan="3" class="empty">Stock levels look good.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </section>
       </div>
-      @if (pages() > 1) {
-        <div class="pager">
-          <button class="outline" [disabled]="page() === 0" (click)="load(page() - 1)">
-            Previous
-          </button>
-          {{ page() + 1 }} / {{ pages()
-          }}<button class="outline" [disabled]="page() + 1 >= pages()" (click)="load(page() + 1)">
-            Next
-          </button>
-        </div>
-      }
     }
   }
 </main>

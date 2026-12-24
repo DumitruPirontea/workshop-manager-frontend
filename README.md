@@ -23,3 +23,9 @@ Run `npm test -- --watch=false` for component and authentication tests and `npm 
 Admins can maintain parts and receive stock. Mechanics have read-only access. The low-stock filter includes items whose available quantity (on hand minus reserved) is at or below the minimum. Editing a price leaves inventory quantities unchanged.
 
 [Inventory](docs/inventory.png) · [Mobile inventory after restocking](docs/inventory-mobile.png)
+
+## Work orders
+
+Both roles can open a recent order from the dashboard or filter the repair history by vehicle and status. Create a repair, set labor costs, reserve parts and start work. Completing a repair consumes the reserved units and adds the order total to revenue. Cancelling releases the reservation. Closed orders are read-only.
+
+[Repair details](docs/orders.png) · [Mobile repair details](docs/orders-mobile.png)
