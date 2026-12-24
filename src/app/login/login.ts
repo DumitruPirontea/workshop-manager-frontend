@@ -11,7 +11,7 @@ import { Session } from '../core/session';
   templateUrl: './login.html',
 })
 export class Login {
-  private session = inject(Session);
+  readonly session = inject(Session);
   private router = inject(Router);
   readonly form = inject(FormBuilder).nonNullable.group({
     username: ['', Validators.required],

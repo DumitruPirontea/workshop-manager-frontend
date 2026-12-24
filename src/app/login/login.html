@@ -14,52 +14,72 @@
     <form (ngSubmit)="submit()" [formGroup]="form">
       <h2>Sign in</h2>
       <p>Access your workshop dashboard.</p>
-      <label for="username">Username</label>
-      <div class="field">
-        <wm-icon name="UserRound" /><input
-          id="username"
-          formControlName="username"
-          autocomplete="username"
-          placeholder="Enter your username"
-        />
-      </div>
-      <label for="password">Password</label>
-      <div class="field">
-        <wm-icon name="LockKeyhole" /><input
-          id="password"
-          formControlName="password"
-          [type]="visible() ? 'text' : 'password'"
-          autocomplete="current-password"
-          placeholder="Enter your password"
-        />
-        <button
-          type="button"
-          class="icon"
-          [attr.aria-label]="visible() ? 'Hide password' : 'Show password'"
-          (click)="visible.set(!visible())"
-        >
-          <wm-icon [name]="visible() ? 'EyeOff' : 'Eye'" />
+      @if (session.external()) {
+        @if (session.problem()) {
+          <p role="alert" class="error">{{ session.problem() }}</p>
+        } @else {
+          <button type="button" class="primary" (click)="session.signIn()">
+            Sign in with Keycloak <wm-icon name="ArrowRight" />
+          </button>
+          <div class="divider">Demo accounts</div>
+          <div class="choices">
+            <button type="button" (click)="session.signIn('admin')">
+              <wm-icon name="ShieldCheck" /> Admin
+            </button>
+            <button type="button" (click)="session.signIn('mechanic')">
+              <wm-icon name="Wrench" /> Mechanic
+            </button>
+          </div>
+          <small>admin / admin123 · mechanic / mechanic123</small>
+        }
+      } @else {
+        <label for="username">Username</label>
+        <div class="field">
+          <wm-icon name="UserRound" /><input
+            id="username"
+            formControlName="username"
+            autocomplete="username"
+            placeholder="Enter your username"
+          />
+        </div>
+        <label for="password">Password</label>
+        <div class="field">
+          <wm-icon name="LockKeyhole" /><input
+            id="password"
+            formControlName="password"
+            [type]="visible() ? 'text' : 'password'"
+            autocomplete="current-password"
+            placeholder="Enter your password"
+          />
+          <button
+            type="button"
+            class="icon"
+            [attr.aria-label]="visible() ? 'Hide password' : 'Show password'"
+            (click)="visible.set(!visible())"
+          >
+            <wm-icon [name]="visible() ? 'EyeOff' : 'Eye'" />
+          </button>
+        </div>
+        @if (error()) {
+          <p class="error" role="alert">{{ error() }}</p>
+        }
+        <button class="primary" [disabled]="busy()">
+          {{ busy() ? 'Signing in…' : 'Sign in' }} <wm-icon name="ArrowRight" />
         </button>
-      </div>
-      @if (error()) {
-        <p class="error" role="alert">{{ error() }}</p>
+        @if (busy()) {
+          <mat-progress-bar mode="indeterminate" />
+        }
+        <div class="divider">Demo accounts</div>
+        <div class="choices">
+          <button type="button" (click)="useDemo('admin')" [disabled]="busy()">
+            <wm-icon name="ShieldCheck" /> Admin
+          </button>
+          <button type="button" (click)="useDemo('mechanic')" [disabled]="busy()">
+            <wm-icon name="Wrench" /> Mechanic
+          </button>
+        </div>
+        <small>Choose a role to fill in the demo credentials.</small>
       }
-      <button class="primary" [disabled]="busy()">
-        {{ busy() ? 'Signing in…' : 'Sign in' }} <wm-icon name="ArrowRight" />
-      </button>
-      @if (busy()) {
-        <mat-progress-bar mode="indeterminate" />
-      }
-      <div class="divider">Demo accounts</div>
-      <div class="choices">
-        <button type="button" (click)="useDemo('admin')" [disabled]="busy()">
-          <wm-icon name="ShieldCheck" /> Admin
-        </button>
-        <button type="button" (click)="useDemo('mechanic')" [disabled]="busy()">
-          <wm-icon name="Wrench" /> Mechanic
-        </button>
-      </div>
-      <small>Choose a role to fill in the demo credentials.</small>
     </form>
   </section>
 </main>

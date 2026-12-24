@@ -27,6 +27,10 @@ Nginx serves Angular on port 4200 and forwards `/api/` to `backend-monolith:8080
 
 Upgrading from separate Compose projects? Stop the old containers before starting the shared project. Existing volumes stay separate. Export and restore the database you want to keep before starting the API.
 
+## Authentication
+
+The default `public/auth.json` selects local sign-in. The [distributed demo](https://github.com/DumitruPirontea/workshop-manager-microservices) mounts its Keycloak configuration at the same path. Both deployments use the same Angular build. In Keycloak mode the browser redirects to the provider, uses authorization code with PKCE and keeps tokens in memory.
+
 ## Angular development
 
 Run the monolith with Docker Compose on port 8080. With Node 26 and npm installed, run `npm ci` and `npm start`. Open http://localhost:4200 and choose a demo role to fill the login form.
