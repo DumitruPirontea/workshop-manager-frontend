@@ -17,3 +17,9 @@ Run `npm test -- --watch=false` for component and authentication tests and `npm 
 [Customer directory](docs/customers.png) · [Mobile directory](docs/customers-mobile.png)
 
 [Vehicle directory](docs/vehicles.png) · [Mobile vehicles](docs/vehicles-mobile.png)
+
+## Inventory
+
+Admins can maintain parts and receive stock. Mechanics have read-only access. The low-stock filter includes items whose available quantity (on hand minus reserved) is at or below the minimum. Editing a price leaves inventory quantities unchanged.
+
+[Inventory](docs/inventory.png) · [Mobile inventory after restocking](docs/inventory-mobile.png)

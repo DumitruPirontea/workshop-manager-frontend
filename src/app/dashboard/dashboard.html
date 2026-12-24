@@ -19,7 +19,13 @@
   </div>
 </header>
 <main class="workspace">
-  @if (view() === 'Vehicles') {
+  @if (view() === 'Inventory') {
+    @defer (on immediate) {
+      <wm-inventory [initiallyLow]="low()" />
+    } @placeholder {
+      <mat-progress-bar mode="indeterminate" />
+    }
+  } @else if (view() === 'Vehicles') {
     @defer (on immediate) {
       <wm-vehicles />
     } @placeholder {
@@ -58,32 +64,6 @@
         </select>
       </div>
     }
-    @if (view() === 'Inventory') {
-      <div class="filters">
-        <form
-          class="field"
-          (submit)="$event.preventDefault(); navigate('Inventory', query.value, low())"
-        >
-          <input
-            type="search"
-            #query
-            aria-label="Search inventory"
-            placeholder="Find a part or reference"
-            [value]="filter()"
-          />
-          <button class="icon" aria-label="Search"><wm-icon name="Search" /></button>
-        </form>
-        <label
-          ><input
-            type="checkbox"
-            #onlyLow
-            [checked]="low()"
-            (change)="navigate('Inventory', query.value, onlyLow.checked)"
-          />
-          Low stock only</label
-        >
-      </div>
-    }
     @if (loading()) {
       <mat-progress-bar mode="indeterminate" />
     } @else if (error()) {
@@ -118,51 +98,49 @@
         }
       }
       <div [class.split]="overview">
-        @if (view() !== 'Inventory') {
-          <section class="panel">
-            <div class="panel-title">
-              <h2>{{ overview ? 'Recent work orders' : 'Repair history' }}</h2>
-              @if (overview) {
-                <button class="link" (click)="navigate('Work orders')">
-                  View all <wm-icon name="ArrowUpRight" />
-                </button>
-              }
-            </div>
-            <div class="scroll">
-              <table>
-                <thead>
+        <section class="panel">
+          <div class="panel-title">
+            <h2>{{ overview ? 'Recent work orders' : 'Repair history' }}</h2>
+            @if (overview) {
+              <button class="link" (click)="navigate('Work orders')">
+                View all <wm-icon name="ArrowUpRight" />
+              </button>
+            }
+          </div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Repair</th>
+                  <th>Status</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (o of orders(); track o.id) {
                   <tr>
-                    <th>Order</th>
-                    <th>Repair</th>
-                    <th>Status</th>
-                    <th>Total</th>
+                    <td>#{{ o.id }}</td>
+                    <td>
+                      <b>{{ o.description }}</b><small
+                        >Vehicle #{{ o.vehicleId }} · {{ o.createdAt | date: 'd MMM y' }}</small
+                      >
+                    </td>
+                    <td>
+                      <span class="pill" [class]="o.status">{{ statusNames[o.status] }}</span>
+                    </td>
+                    <td>{{ o.totalCost | currency: 'EUR' }}</td>
                   </tr>
-                </thead>
-                <tbody>
-                  @for (o of orders(); track o.id) {
-                    <tr>
-                      <td>#{{ o.id }}</td>
-                      <td>
-                        <b>{{ o.description }}</b><small
-                          >Vehicle #{{ o.vehicleId }} · {{ o.createdAt | date: 'd MMM y' }}</small
-                        >
-                      </td>
-                      <td>
-                        <span class="pill" [class]="o.status">{{ statusNames[o.status] }}</span>
-                      </td>
-                      <td>{{ o.totalCost | currency: 'EUR' }}</td>
-                    </tr>
-                  } @empty {
-                    <tr>
-                      <td class="empty" colspan="4">No matching orders.</td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
-          </section>
-        }
-        @if (view() !== 'Work orders') {
+                } @empty {
+                  <tr>
+                    <td class="empty" colspan="4">No matching orders.</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+        @if (overview) {
           <section class="panel">
             <div class="panel-title">
               <h2>

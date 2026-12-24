@@ -1,3 +1,4 @@
+import { Inventory } from '../inventory/inventory';
 import { Vehicles } from '../vehicles/vehicles';
 import { Customers } from '../customers/customers';
 import { CurrencyPipe, DatePipe } from '@angular/common';
@@ -48,7 +49,7 @@ const nav: { name: View; icon: SymbolName }[] = [
 ];
 
 @Component({
-  imports: [Vehicles, Customers, Icon, CurrencyPipe, DatePipe, MatProgressBarModule],
+  imports: [Inventory, Vehicles, Customers, Icon, CurrencyPipe, DatePipe, MatProgressBarModule],
   templateUrl: './dashboard.html',
 })
 export class Dashboard implements OnInit, OnDestroy {
@@ -84,7 +85,7 @@ export class Dashboard implements OnInit, OnDestroy {
     this.view.set(view);
     this.filter.set(filter);
     this.low.set(low);
-    if (view === 'Customers' || view === 'Vehicles') {
+    if (view === 'Customers' || view === 'Vehicles' || view === 'Inventory') {
       this.current?.unsubscribe();
       return;
     }
@@ -130,15 +131,6 @@ export class Dashboard implements OnInit, OnDestroy {
           error: failed,
         });
         break;
-      case 'Inventory':
-        params = params.set('lowStock', this.low()).set('search', this.filter());
-        this.current = this.http.get<Page<Part>>('/api/parts', { params }).subscribe({
-          next: (data) => {
-            this.parts.set(data.content);
-            done(data.page.totalPages);
-          },
-          error: failed,
-        });
     }
   }
 }

@@ -1,0 +1,262 @@
+<div class="heading">
+  <div>
+    <p>Parts and supplies</p>
+    <h1>Inventory</h1>
+  </div>
+  @if (canEdit()) {
+    <button class="add" (click)="open('create')"><wm-icon name="Plus" /> Add part</button>
+  }
+</div>
+<div class="filters">
+  <form class="field" (submit)="$event.preventDefault(); load()">
+    <input
+      type="search"
+      aria-label="Search inventory"
+      placeholder="Find a part or reference"
+      [formControl]="query"
+      (input)="!$any($event.target).value && clear()"
+    />
+    <button class="icon" aria-label="Search"><wm-icon name="Search" /></button>
+  </form>
+  <select
+    aria-label="Sort parts"
+    #sorter
+    [value]="sort()"
+    (change)="sort.set(sorter.value); load()"
+  >
+    <option value="name,asc">Name A–Z</option>
+    <option value="id,desc">Newest first</option>
+    <option value="unitPrice,desc">Highest price</option>
+    <option value="stockQuantity,asc">Lowest on hand</option>
+  </select>
+  <label class="toggle"
+    ><input
+      type="checkbox"
+      #onlyLow
+      [checked]="low()"
+      (change)="low.set(onlyLow.checked); load()"
+    />Low stock only</label
+  >
+  <button class="outline" aria-label="Refresh inventory" (click)="load()">
+    <wm-icon name="RefreshCw" />
+  </button>
+</div>
+@if (feedback()) {
+  <p role="status" class="notice">{{ feedback() }}</p>
+}
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else if (failed()) {
+  <p role="alert" class="error">
+    Could not load inventory. <button (click)="load()">Try again</button>
+  </p>
+} @else if (data(); as result) {
+  <section class="panel">
+    <div class="panel-title">
+      <h2>
+        {{ low() ? 'Low stock' : applied() ? 'Search results' : 'All parts' }}
+        <span>{{ result.page.totalElements }}</span>
+      </h2>
+      @if (!canEdit()) {
+        <small>Read only</small>
+      }
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Part</th>
+          <th>Unit price</th>
+          <th>On hand</th>
+          <th>Reserved</th>
+          <th>Minimum</th>
+          <th>Available</th>
+          @if (canEdit()) {
+            <th>Actions</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of result.content; track p.id) {
+          <tr>
+            <td>
+              <b>{{ p.name }}</b
+              ><small>{{ p.reference }}</small>
+              @if (p.description) {
+                <small>{{ p.description }}</small>
+              }
+            </td>
+            <td data-label="Unit price">{{ p.unitPrice | currency: 'EUR' }}</td>
+            <td data-label="On hand">{{ p.stockQuantity }}</td>
+            <td data-label="Reserved">{{ p.reservedQuantity }}</td>
+            <td data-label="Minimum">{{ p.minimumStock }}</td>
+            <td data-label="Available">
+              <span class="stock" [class.low]="p.lowStock"
+                >{{ p.availableQuantity }}
+                @if (p.lowStock) {
+                  · Low
+                }
+              </span>
+            </td>
+            @if (canEdit()) {
+              <td class="actions">
+                <button
+                  class="link"
+                  [attr.aria-label]="'Restock ' + p.reference"
+                  (click)="open('restock', p)"
+                >
+                  <wm-icon name="Plus" />Restock
+                </button>
+                <button
+                  class="icon"
+                  title="Edit"
+                  [attr.aria-label]="'Edit ' + p.reference"
+                  (click)="open('edit', p)"
+                >
+                  <wm-icon name="Pencil" />
+                </button>
+                <button
+                  class="icon remove"
+                  title="Delete"
+                  [attr.aria-label]="'Delete ' + p.reference"
+                  (click)="open('delete', p)"
+                >
+                  <wm-icon name="Trash2" />
+                </button>
+              </td>
+            }
+          </tr>
+        } @empty {
+          <tr>
+            <td class="empty" [attr.colspan]="canEdit() ? 7 : 6">
+              {{
+                low() && !applied() ? 'No parts below or at their minimum.' : 'No matching parts.'
+              }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+  @if (result.page.totalPages > 1) {
+    <div class="pager">
+      <button
+        class="outline"
+        [disabled]="!result.page.number"
+        (click)="load(result.page.number - 1)"
+      >
+        Previous
+      </button>
+      {{ result.page.number + 1 }} / {{ result.page.totalPages }}
+      <button
+        class="outline"
+        [disabled]="result.page.number + 1 >= result.page.totalPages"
+        (click)="load(result.page.number + 1)"
+      >
+        Next
+      </button>
+    </div>
+  }
+}
+<dialog #dialog aria-labelledby="part-title" (cancel)="saving() && $event.preventDefault()">
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="dialog-head">
+      <h2 id="part-title">
+        {{
+          mode() === 'delete'
+            ? 'Delete part?'
+            : mode() === 'restock'
+              ? 'Restock part'
+              : mode() === 'edit'
+                ? 'Edit part'
+                : 'Add part'
+        }}
+      </h2>
+      <button
+        type="button"
+        class="icon"
+        aria-label="Close"
+        [disabled]="saving()"
+        (click)="dialog.close()"
+      >
+        <wm-icon name="X" />
+      </button>
+    </div>
+    @if (mode() === 'delete') {
+      <p>
+        Remove <b>{{ selected()?.name }} · {{ selected()?.reference }}</b> from inventory? This
+        cannot be undone.
+      </p>
+    } @else if (mode() === 'restock') {
+      @if (selected(); as part) {
+        <p>
+          <b>{{ part.name }}</b> · {{ part.reference }}
+        </p>
+        <p>{{ part.stockQuantity }} on hand · {{ part.reservedQuantity }} reserved</p>
+        <label
+          >Units received<input autofocus type="number" min="1" required [formControl]="quantity"
+        /></label>
+        @if (quantity.invalid) {
+          <small>Enter a positive whole number.</small>
+        } @else {
+          <p class="projection">
+            Available after restock: <b>{{ part.availableQuantity + quantity.value }}</b>
+          </p>
+        }
+      }
+    } @else {
+      <label>Part name<input required maxlength="150" formControlName="name" autofocus /></label>
+      @if (form.controls.name.touched && form.controls.name.invalid) {
+        <small>Enter a part name.</small>
+      }
+      <label>Reference<input required maxlength="80" formControlName="reference" /></label>
+      @if (form.controls.reference.touched && form.controls.reference.invalid) {
+        <small>Enter a reference.</small>
+      }
+      <label>Description (optional)<input formControlName="description" /></label>
+      <label
+        >Unit price (€)<input
+          type="number"
+          required
+          min="0"
+          step="0.01"
+          formControlName="unitPrice"
+      /></label>
+      @if (form.controls.unitPrice.touched && form.controls.unitPrice.invalid) {
+        <small>Use a non-negative price with up to two decimals.</small>
+      }
+      @if (mode() === 'create') {
+        <label
+          >Initial stock<input type="number" required min="0" formControlName="stockQuantity"
+        /></label>
+      }
+      <label
+        >Minimum stock<input type="number" required min="0" formControlName="minimumStock"
+      /></label>
+      @if (
+        (form.controls.stockQuantity.invalid && form.controls.stockQuantity.touched) ||
+        (form.controls.minimumStock.invalid && form.controls.minimumStock.touched)
+      ) {
+        <small>Stock must be a non-negative whole number.</small>
+      }
+    }
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+    <footer>
+      <button type="button" class="outline" [disabled]="saving()" (click)="dialog.close()">
+        Cancel
+      </button>
+      <button class="add" [class.danger]="mode() === 'delete'" [disabled]="saving()">
+        {{
+          saving()
+            ? 'Saving…'
+            : mode() === 'delete'
+              ? 'Delete part'
+              : mode() === 'restock'
+                ? 'Receive stock'
+                : 'Save part'
+        }}
+      </button>
+    </footer>
+  </form>
+</dialog>

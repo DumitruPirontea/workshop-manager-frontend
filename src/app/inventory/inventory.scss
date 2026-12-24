@@ -1,0 +1,75 @@
+@use '../shared/directory';
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.toggle input {
+  accent-color: #116456;
+  width: 16px;
+  height: 16px;
+}
+.stock {
+  display: inline-block;
+  border-radius: 20px;
+  padding: 4px 10px;
+  background: #def6e9;
+  color: #156744;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.low {
+  background: #fff1d7;
+  color: #975500;
+}
+td small {
+  white-space: normal;
+}
+.actions .link {
+  margin-right: 8px;
+  color: #116456;
+}
+.projection {
+  margin-top: 14px;
+  color: #116456;
+}
+@media (max-width: 850px) {
+  td[data-label] {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  td[data-label]::before {
+    content: attr(data-label);
+    color: #60736e;
+    font-weight: 400;
+  }
+  .actions .link {
+    margin-right: 0;
+  }
+  td.empty:first-child {
+    grid-column: 1/-1;
+  }
+  .filters select {
+    min-width: 0;
+  }
+}
+@media (max-width: 500px) {
+  td.actions {
+    grid-column: 1/-1;
+    grid-row: auto;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .actions .link {
+    margin-right: auto;
+  }
+  td:first-child {
+    grid-column: 1/-1;
+  }
+  .toggle {
+    font-size: 12px;
+  }
+}
